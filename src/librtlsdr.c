@@ -86,24 +86,6 @@
 #define	DUMMY_PAGE			0x0a
 #define	DUMMY_ADDR			0x01
 
-#ifdef _WIN32
-#define rtlsdr_read_array(dev, index, addr, array, len) \
-	usb_control_transfer(dev, CTRL_IN, addr, index, array, len)
-
-#define rtlsdr_write_array(dev, index, addr, array, len) \
-	usb_control_transfer(dev, CTRL_OUT, addr, index | 0x10, array, len)
-#else
-static inline int rtlsdr_read_array(rtlsdr_dev_t *dev, uint16_t index, uint16_t addr, uint8_t *array, uint16_t len)
-{
-	return libusb_control_transfer(dev->devh, CTRL_IN, 0, addr, index, array, len, CTRL_TIMEOUT);
-}
-
-static inline int rtlsdr_write_array(rtlsdr_dev_t *dev, uint16_t index, uint16_t addr, uint8_t *array, uint8_t len)
-{
-	return libusb_control_transfer(dev->devh, CTRL_OUT, 0, addr, index | 0x10, array, len, CTRL_TIMEOUT);
-}
-#endif
-
 #define APPLY_PPM_CORR(val,ppb) (((val) * (1.0 + (ppb) / 1e9)))
 
 #define safe_cond_signal(n, m) pthread_mutex_lock(m); pthread_cond_signal(n); pthread_mutex_unlock(m)
